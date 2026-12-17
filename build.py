@@ -9,7 +9,12 @@ DIST = os.path.join(HERE, "dist_preview" if PREVIEW else "dist")
 SITE = "https://www.notando.it"
 
 # ---------- things the owner will supply ----------
-SHOP_URL = os.environ.get("SHOP_URL", "")          # Shopify product/store link. Empty -> "notify me" waitlist fallback
+SHOP_URL = os.environ.get("SHOP_URL", "https://store.ark-europe.com/products/notando-pro-taccuino-digitale-e-ink-da-10-64-gb-con-penna-inclusa")  # Pro
+COVER_URL = os.environ.get("COVER_URL", "https://store.ark-europe.com/products/notando-cover")
+COVER_LINK_TEXT = {
+    "it": "Vedi su A.R.K Store", "en": "View on A.R.K Store", "es": "Ver en A.R.K Store",
+    "fr": "Voir sur A.R.K Store", "de": "Im A.R.K Store ansehen",
+}
 FILM_URL = os.environ.get("FILM_URL", "https://youtu.be/Q7xpRrKqY_c")   # local MP4 (relative to site root) or a YouTube/Vimeo link
 VIDEO_URLS = [None, None, None]
 # Cover gallery: images 2-4 carry Italian text baked into the picture, so other languages use only the clean ones until localised versions exist
@@ -180,11 +185,15 @@ def footer(lang):
 '''
 
 
-def cta(lang, big=True, to_form="#avvisami"):
+def cta(lang, *, cover=False):
     c = C[lang]["p"]
-    if SHOP_URL:
-        return f'<a class="btn btn-primary" href="{SHOP_URL}" target="_blank" rel="noopener">{c["buy"]}</a>'
-    return f'<a class="btn btn-primary" href="{to_form}">{c["notify"]}</a>'
+    url = COVER_URL if cover else SHOP_URL
+    if url:
+        label = COVER_LINK_TEXT[lang] if cover else c["buy"]
+        return f'<a class="btn btn-primary" href="{url}" target="_blank" rel="noopener">{label}</a>'
+    if cover:
+        return f'<a class="btn btn-primary" href="contacts.html">{C[lang]["s"]["help_btn"]}</a>'
+    return f'<a class="btn btn-primary" href="#avvisami">{c["notify"]}</a>'
 
 
 # ---------------------------------------------------------------- pages
@@ -316,7 +325,7 @@ def _parts(lang):
       <p class="lead" style="margin-top:1rem">{c['cover_lead']}</p>
       <div class="price" style="margin-top:1.4rem"><strong>{c['cover_price']}</strong><span><b>{c['cover_price_label']}</b> &middot; {c['cover_price_note']}</span></div>
       <dl class="facts" style="margin-top:0">{facts}</dl>
-      <div class="cta-row">{cta(lang, to_form=fname("pro") + "#avvisami")}</div>
+      <div class="cta-row">{cta(lang, cover=True)}</div>
     </div>
   </div>
 </section>
