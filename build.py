@@ -9,13 +9,10 @@ DIST = os.path.join(HERE, "dist_preview" if PREVIEW else "dist")
 SITE = "https://www.notando.it"
 
 # ---------- things the owner will supply ----------
-SHOP_URL = os.environ.get("SHOP_URL", "https://store.ark-europe.com/products/notando-pro-taccuino-digitale-e-ink-da-10-64-gb-con-penna-inclusa")  # Pro
-COVER_URL = os.environ.get("COVER_URL", "https://store.ark-europe.com/products/notando-cover")
-COVER_LINK_TEXT = {
-    "it": "Vedi su A.R.K Store", "en": "View on A.R.K Store", "es": "Ver en A.R.K Store",
-    "fr": "Voir sur A.R.K Store", "de": "Im A.R.K Store ansehen",
-}
-FILM_URL = os.environ.get("FILM_URL", "https://youtu.be/Q7xpRrKqY_c")   # local MP4 (relative to site root) or a YouTube/Vimeo link
+# Shopify store (store.ark-europe.com). Empty value -> that product falls back to the "notify me" waitlist form.
+SHOP_URL_PRO = os.environ.get("SHOP_URL_PRO", "https://store.ark-europe.com/products/notando-pro-taccuino-digitale-e-ink-da-10-64-gb-con-penna-inclusa?variant=55657326641495")
+SHOP_URL_COVER = os.environ.get("SHOP_URL_COVER", "https://store.ark-europe.com/products/notando-cover?variant=58692880302423")
+FILM_URL = os.environ.get("FILM_URL", "https://www.youtube.com/watch?v=tvpEG-KQWSM")   # local MP4 (relative to site root) or a YouTube/Vimeo link
 VIDEO_URLS = [None, None, None]
 # Cover gallery: images 2-4 carry Italian text baked into the picture, so other languages use only the clean ones until localised versions exist
 # Pro gallery / brand-page mosaic. Images 2-5 carry Italian headlines inside the picture, so other languages use only 1 and 6
@@ -34,7 +31,7 @@ SOCIAL = [
     ("Instagram", "https://www.instagram.com/notando.it/", '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/>', "stroke"),
 ]
 SOCIAL.append(("TikTok", "https://www.tiktok.com/@notando.it", '<path d="M16.6 3c.3 2.4 1.7 3.9 4 4.1v3c-1.4.1-2.7-.3-4-1.1v6.1c0 3.9-3.4 6.5-6.8 5.6-2.6-.7-4.2-3.2-3.8-5.9.4-2.8 3-4.7 5.8-4.3v3.2c-1.5-.4-3 .6-3 2.1 0 1.4 1.2 2.4 2.5 2.2 1.1-.2 1.8-1 1.8-2.2V3z"/>', "fill"))
-FACEBOOK_URL = os.environ.get("FACEBOOK_URL", "https://www.facebook.com/")   # TODO: replace with the real notando Facebook page URL
+FACEBOOK_URL = os.environ.get("FACEBOOK_URL", "https://www.facebook.com/notando.it/")
 if FACEBOOK_URL:
     SOCIAL.append(("Facebook", FACEBOOK_URL, '<path d="M14 8.5V6.9c0-.8.2-1.2 1.3-1.2H17V3h-2.4C11.9 3 10.5 4.4 10.5 6.6v1.9H8.3V11.5h2.2V21H14v-9.5h2.4l.4-3z"/>', "fill"))
 
@@ -185,15 +182,12 @@ def footer(lang):
 '''
 
 
-def cta(lang, *, cover=False):
+def cta(lang, product="pro", to_form="#avvisami"):
     c = C[lang]["p"]
-    url = COVER_URL if cover else SHOP_URL
+    url = SHOP_URL_PRO if product == "pro" else SHOP_URL_COVER
     if url:
-        label = COVER_LINK_TEXT[lang] if cover else c["buy"]
-        return f'<a class="btn btn-primary" href="{url}" target="_blank" rel="noopener">{label}</a>'
-    if cover:
-        return f'<a class="btn btn-primary" href="contacts.html">{C[lang]["s"]["help_btn"]}</a>'
-    return f'<a class="btn btn-primary" href="#avvisami">{c["notify"]}</a>'
+        return f'<a class="btn btn-primary" href="{url}" target="_blank" rel="noopener">{c["buy"]}</a>'
+    return f'<a class="btn btn-primary" href="{to_form}">{c["notify"]}</a>'
 
 
 # ---------------------------------------------------------------- pages
@@ -294,7 +288,7 @@ def _parts(lang):
       <p class="lead">{c['pro_lead']}</p>
       <div class="price"><strong>{c['price']}</strong><span><b>{c['price_label']}</b> &middot; {c['price_note']}<br>{c['list_price']}</span></div>
       <ul class="ticks">{ticks}</ul>
-      <div class="cta-row">{cta(lang)}<a class="btn btn-ghost" href="#specifiche">{c['specs_btn']}</a></div>
+      <div class="cta-row">{cta(lang, "pro")}<a class="btn btn-ghost" href="#specifiche">{c['specs_btn']}</a></div>
       <div class="assure">{assure}</div>
     </div>
   </div>
@@ -325,7 +319,7 @@ def _parts(lang):
       <p class="lead" style="margin-top:1rem">{c['cover_lead']}</p>
       <div class="price" style="margin-top:1.4rem"><strong>{c['cover_price']}</strong><span><b>{c['cover_price_label']}</b> &middot; {c['cover_price_note']}</span></div>
       <dl class="facts" style="margin-top:0">{facts}</dl>
-      <div class="cta-row">{cta(lang, cover=True)}</div>
+      <div class="cta-row">{cta(lang, "cover", to_form=fname("pro") + "#avvisami")}</div>
     </div>
   </div>
 </section>
@@ -353,7 +347,7 @@ def _parts(lang):
 </section>
 '''
     wl = ""
-    if not SHOP_URL:
+    if not SHOP_URL_PRO:
         act = ("/" if lang == ROOT_LANG else f"/{lang}/") + "thanks.html"
         wl = f'''<section class="band section final" id="avvisami">
   <div class="wrap">
